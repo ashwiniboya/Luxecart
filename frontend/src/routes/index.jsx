@@ -17,6 +17,7 @@ import ResetPassword from '@/pages/auth/ResetPassword'
 import VerifyEmail from '@/pages/auth/VerifyEmail'
 
 import Profile from '@/pages/account/Profile'
+import Shop from '@/pages/shop/Shop'
 
 export const router = createBrowserRouter([
   {
@@ -44,7 +45,7 @@ export const router = createBrowserRouter([
         path: '/shop',
         element: (
           <ProtectedRoute>
-            <PlaceholderPage />
+            <Shop />
           </ProtectedRoute>
         ),
       },
