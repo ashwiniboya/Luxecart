@@ -10,5 +10,12 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     CORS_ORIGINS: list[str] = ["http://localhost:5173"]
 
+    SUPABASE_URL: str
+    SUPABASE_PUBLISHABLE_KEY: str
+
+    @property
+    def supabase_auth_url(self) -> str:
+        return f"{self.SUPABASE_URL.rstrip('/')}/auth/v1"
+
 
 settings = Settings()

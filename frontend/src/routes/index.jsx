@@ -1,51 +1,77 @@
-import { createBrowserRouter } from "react-router-dom"
-import StoreLayout from "@/layouts/StoreLayout"
-import AccountLayout from "@/layouts/AccountLayout"
-import AdminLayout from "@/layouts/AdminLayout"
-import PlaceholderPage from "@/pages/PlaceholderPage"
-import Home from "@/pages/public/Home"
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 
-const P = (title) => <PlaceholderPage title={title} />
+import StoreLayout from '@/layouts/StoreLayout'
+import AccountLayout from '@/layouts/AccountLayout'
+import AdminLayout from '@/layouts/AdminLayout'
+
+import ProtectedRoute from '@/routes/ProtectedRoute'
+import AdminRoute from '@/routes/AdminRoute'
+
+import Home from '@/pages/public/Home'
+import PlaceholderPage from '@/pages/PlaceholderPage'
+
+import Login from '@/pages/auth/Login'
+import Register from '@/pages/auth/Register'
+import ForgotPassword from '@/pages/auth/ForgotPassword'
+import ResetPassword from '@/pages/auth/ResetPassword'
+import VerifyEmail from '@/pages/auth/VerifyEmail'
+
+import Profile from '@/pages/account/Profile'
 
 export const router = createBrowserRouter([
   {
     element: <StoreLayout />,
     children: [
-      { path: "/", element: <Home /> },
-      { path: "/shop", element: P("Shop") },
-      { path: "/product/:slug", element: P("Product Details") },
-      { path: "/cart", element: P("Shopping Cart") },
-      { path: "/wishlist", element: P("Wishlist") },
-      { path: "/login", element: P("Sign In") },
-      { path: "/register", element: P("Create Account") },
-      { path: "/forgot-password", element: P("Forgot Password") },
-      { path: "/reset-password", element: P("Reset Password") },
-      { path: "/verify-email", element: P("Verify Email") },
-      { path: "/checkout", element: P("Checkout") },
-      { path: "/order-confirmation/:id", element: P("Order Confirmed") },
+      // Open to everyone: only the auth pages
+      { path: '/login', element: <Login /> },
+      { path: '/register', element: <Register /> },
+      { path: '/forgot-password', element: <ForgotPassword /> },
+      { path: '/reset-password', element: <ResetPassword /> },
+      { path: '/verify-email', element: <VerifyEmail /> },
+
+      // Login required: homepage
       {
-        element: <AccountLayout />,
-        children: [
-          { path: "/account/profile", element: P("Profile") },
-          { path: "/account/addresses", element: P("Addresses") },
-          { path: "/account/orders", element: P("Order History") },
-          { path: "/account/orders/:id", element: P("Order Details") },
-        ],
+        path: '/',
+        element: (
+          <ProtectedRoute>
+            <Home />
+          </ProtectedRoute>
+        ),
       },
+
+      // Login required: shop (real page comes in Phase 5)
+      {
+        path: '/shop',
+        element: (
+          <ProtectedRoute>
+            <PlaceholderPage />
+          </ProtectedRoute>
+        ),
+      },
+
+      // Login required: customer account
+      {
+        element: (
+          <ProtectedRoute>
+            <AccountLayout />
+          </ProtectedRoute>
+        ),
+        children: [{ path: '/account/profile', element: <Profile /> }],
+      },
+
+      // Unknown address: go to login (logged-in users are sent onward from there)
+      { path: '*', element: <Navigate to="/login" replace /> },
     ],
   },
+
+  // Admin only (pages come in Phase 11)
   {
-    path: "/admin",
-    element: <AdminLayout />,
-    children: [
-      { index: true, element: P("Dashboard") },
-      { path: "products", element: P("Products") },
-      { path: "categories", element: P("Categories") },
-      { path: "inventory", element: P("Inventory") },
-      { path: "orders", element: P("Orders") },
-      { path: "customers", element: P("Customers") },
-      { path: "reviews", element: P("Reviews") },
-    ],
+    path: '/admin',
+    element: (
+      <AdminRoute>
+        <AdminLayout />
+      </AdminRoute>
+    ),
+    children: [{ index: true, element: <PlaceholderPage /> }],
   },
-  { path: "*", element: P("Page Not Found") },
 ])
