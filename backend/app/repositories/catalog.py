@@ -129,3 +129,37 @@ def categories_by_id(db: Session, category_ids: list[uuid.UUID]) -> dict[uuid.UU
         return {}
     stmt = select(Category).where(Category.id.in_(category_ids))
     return {c.id: c for c in db.execute(stmt).scalars().all()}
+def get_active_product_by_slug(db: Session, slug: str) -> Product | None:
+    stmt = select(Product).where(Product.slug == slug, Product.is_active.is_(True))
+    return db.execute(stmt).scalar_one_or_none()
+
+
+def images_for_product(db: Session, product_id: uuid.UUID) -> list[ProductImage]:
+    stmt = (
+        select(ProductImage)
+        .where(ProductImage.product_id == product_id)
+        .order_by(ProductImage.is_primary.desc(), ProductImage.sort_order)
+    )
+    return list(db.execute(stmt).scalars().all())
+
+
+def variants_for_product(db: Session, product_id: uuid.UUID) -> list[ProductVariant]:
+    stmt = (
+        select(ProductVariant)
+        .where(ProductVariant.product_id == product_id, ProductVariant.is_active.is_(True))
+        .order_by(ProductVariant.sku)
+    )
+    return list(db.execute(stmt).scalars().all())
+
+
+def related_products(db: Session, product: Product, limit: int = 4) -> list[Product]:
+    conditions = [Product.is_active.is_(True), Product.id != product.id]
+    if product.category_id:
+        conditions.append(Product.category_id == product.category_id)
+    stmt = (
+        select(Product)
+        .where(*conditions)
+        .order_by(Product.sales_count.desc(), Product.id)
+        .limit(limit)
+    )
+    return list(db.execute(stmt).scalars().all())

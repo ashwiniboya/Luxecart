@@ -1,10 +1,10 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Path, Query
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.schemas.catalog import ProductListOut
+from app.schemas.catalog import ProductDetailOut, ProductListOut
 from app.services import catalog as catalog_service
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -35,3 +35,11 @@ def list_products(
         page=page,
         page_size=page_size,
     )
+
+
+@router.get("/{slug}", response_model=ProductDetailOut)
+def get_product(
+    slug: str = Path(..., max_length=150),
+    db: Session = Depends(get_db),
+):
+    return catalog_service.get_product_detail(db, slug)

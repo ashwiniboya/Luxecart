@@ -18,6 +18,7 @@ import VerifyEmail from '@/pages/auth/VerifyEmail'
 
 import Profile from '@/pages/account/Profile'
 import Shop from '@/pages/shop/Shop'
+import ProductDetail from '@/pages/shop/ProductDetail'
 
 export const router = createBrowserRouter([
   {
@@ -49,6 +50,14 @@ export const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+  path: '/product/:slug',
+  element: (
+    <ProtectedRoute>
+      <ProductDetail />
+    </ProtectedRoute>
+  ),
+},
 
       // Login required: customer account
       {
