@@ -12,6 +12,8 @@ class Settings(BaseSettings):
 
     SUPABASE_URL: str
     SUPABASE_PUBLISHABLE_KEY: str
+    RAZORPAY_KEY_ID: str = ""
+    RAZORPAY_KEY_SECRET: str = ""
 
     @property
     def supabase_auth_url(self) -> str:

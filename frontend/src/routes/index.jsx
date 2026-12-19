@@ -21,6 +21,8 @@ import Shop from '@/pages/shop/Shop'
 import ProductDetail from '@/pages/shop/ProductDetail'
 import Cart from '@/pages/shop/Cart'
 import Wishlist from '@/pages/shop/Wishlist'
+import Checkout from '@/pages/shop/Checkout'
+import OrderDetail from '@/pages/shop/OrderDetail'
 
 export const router = createBrowserRouter([
   {
@@ -40,8 +42,8 @@ export const router = createBrowserRouter([
       { path: '/cart', element: <ProtectedRoute><Cart /></ProtectedRoute> },
       { path: '/wishlist', element: <ProtectedRoute><Wishlist /></ProtectedRoute> },
       // Checkout is built in Phase 8
-      { path: '/checkout', element: <ProtectedRoute><PlaceholderPage /></ProtectedRoute> },
-
+      { path: '/checkout', element: <ProtectedRoute><Checkout /></ProtectedRoute> },
+      { path: '/orders/:id', element: <ProtectedRoute><OrderDetail /></ProtectedRoute> },
       // Login required: customer account
       {
         element: (
