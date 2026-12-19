@@ -133,3 +133,9 @@ def get_product_detail(db: Session, slug: str) -> dict:
         "is_trending": product.is_trending,
         "related": _build_items(db, repo.related_products(db, product)),
     }
+def build_product_items(db: Session, products: list) -> list[dict]:
+    return _build_items(db, products)
+
+
+def compute_final_price(price, discount) -> Decimal:
+    return _final_price(price, discount)

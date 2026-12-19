@@ -1,8 +1,12 @@
 import { useState } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom"
+import { useQueryClient } from "@tanstack/react-query"
 import { AnimatePresence, motion } from "motion/react"
 import { Heart, Menu, LogOut, Search, ShoppingBag, User, X } from "lucide-react"
 import { useAuth } from "@/context/AuthContext"
+import { useCart } from "@/hooks/useCart"
+import { openCartDrawer } from "@/lib/cartDrawer"
+import CartDrawer from "@/components/cart/CartDrawer"
 
 const links = [
   { to: "/shop", label: "Shop" },
@@ -14,9 +18,13 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const { session, isAdmin, signOut } = useAuth()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { data: cart } = useCart()
+  const cartCount = cart?.item_count ?? 0
 
   const handleLogout = async () => {
     await signOut()
+    queryClient.clear() // forget this user's cart and wishlist
     setOpen(false)
     navigate("/login", { replace: true })
   }
@@ -80,9 +88,18 @@ export default function Navbar() {
                 <User size={20} strokeWidth={1.5} />
               </Link>
 
-              <Link to="/cart" aria-label="Cart" className="transition-colors hover:text-gold">
+              <button
+                onClick={openCartDrawer}
+                aria-label={`Open cart, ${cartCount} items`}
+                className="relative transition-colors hover:text-gold"
+              >
                 <ShoppingBag size={20} strokeWidth={1.5} />
-              </Link>
+                {cartCount > 0 && (
+                  <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] text-ivory">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
 
               <button
                 onClick={handleLogout}
@@ -116,11 +133,7 @@ export default function Navbar() {
             className="overflow-hidden border-t border-border md:hidden"
           >
             <div className="flex flex-col gap-5 px-6 py-6">
-              <Link
-                to="/"
-                onClick={() => setOpen(false)}
-                className="text-sm uppercase tracking-[0.2em] text-charcoal"
-              >
+              <Link to="/" onClick={() => setOpen(false)} className="text-sm uppercase tracking-[0.2em] text-charcoal">
                 Home
               </Link>
               {links.map((l) => (
@@ -133,10 +146,15 @@ export default function Navbar() {
                   {l.label}
                 </Link>
               ))}
+              <Link to="/wishlist" onClick={() => setOpen(false)} className="text-sm uppercase tracking-[0.2em] text-charcoal">
+                Wishlist
+              </Link>
             </div>
           </motion.nav>
         )}
       </AnimatePresence>
+
+      {session && <CartDrawer />}
     </header>
   )
 }

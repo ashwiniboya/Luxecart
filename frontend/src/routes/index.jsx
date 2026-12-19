@@ -19,6 +19,8 @@ import VerifyEmail from '@/pages/auth/VerifyEmail'
 import Profile from '@/pages/account/Profile'
 import Shop from '@/pages/shop/Shop'
 import ProductDetail from '@/pages/shop/ProductDetail'
+import Cart from '@/pages/shop/Cart'
+import Wishlist from '@/pages/shop/Wishlist'
 
 export const router = createBrowserRouter([
   {
@@ -31,33 +33,14 @@ export const router = createBrowserRouter([
       { path: '/reset-password', element: <ResetPassword /> },
       { path: '/verify-email', element: <VerifyEmail /> },
 
-      // Login required: homepage
-      {
-        path: '/',
-        element: (
-          <ProtectedRoute>
-            <Home />
-          </ProtectedRoute>
-        ),
-      },
-
-      // Login required: shop (real page comes in Phase 5)
-      {
-        path: '/shop',
-        element: (
-          <ProtectedRoute>
-            <Shop />
-          </ProtectedRoute>
-        ),
-      },
-      {
-  path: '/product/:slug',
-  element: (
-    <ProtectedRoute>
-      <ProductDetail />
-    </ProtectedRoute>
-  ),
-},
+      // Login required
+      { path: '/', element: <ProtectedRoute><Home /></ProtectedRoute> },
+      { path: '/shop', element: <ProtectedRoute><Shop /></ProtectedRoute> },
+      { path: '/product/:slug', element: <ProtectedRoute><ProductDetail /></ProtectedRoute> },
+      { path: '/cart', element: <ProtectedRoute><Cart /></ProtectedRoute> },
+      { path: '/wishlist', element: <ProtectedRoute><Wishlist /></ProtectedRoute> },
+      // Checkout is built in Phase 8
+      { path: '/checkout', element: <ProtectedRoute><PlaceholderPage /></ProtectedRoute> },
 
       // Login required: customer account
       {

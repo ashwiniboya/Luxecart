@@ -1,9 +1,12 @@
 import { Link } from "react-router-dom"
 import { motion } from "motion/react"
+import { Heart } from "lucide-react"
 import { formatPrice } from "@/lib/format"
+import { useWishlistToggle } from "@/hooks/useWishlist"
 
 export default function ProductCard({ product }) {
   const {
+    id,
     name,
     slug,
     brand,
@@ -16,14 +19,27 @@ export default function ProductCard({ product }) {
     in_stock,
   } = product
 
+  const wishlist = useWishlistToggle()
+  const saved = wishlist.has(id)
+
   return (
     <motion.article
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.4 }}
-      className="group"
+      className="group relative"
     >
+      <button
+        onClick={() => wishlist.toggle(id)}
+        disabled={wishlist.isPending}
+        aria-pressed={saved}
+        aria-label={saved ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
+        className="absolute right-3 top-3 z-10 bg-ivory/90 p-2 text-charcoal transition-colors hover:text-gold"
+      >
+        <Heart size={16} strokeWidth={1.5} className={saved ? "fill-gold text-gold" : ""} />
+      </button>
+
       <Link to={`/product/${slug}`} className="block">
         <div className="relative aspect-[3/4] overflow-hidden bg-cream">
           {primary_image_url && (

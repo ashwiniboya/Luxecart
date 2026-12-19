@@ -4,6 +4,9 @@ import { useQuery } from "@tanstack/react-query"
 import { Heart, Minus, Plus, Star } from "lucide-react"
 import { getProduct } from "@/services/catalog"
 import { formatPrice } from "@/lib/format"
+import { openCartDrawer } from "@/lib/cartDrawer"
+import { useAddToCart } from "@/hooks/useCart"
+import { useWishlistToggle } from "@/hooks/useWishlist"
 import ProductGallery from "@/components/product/ProductGallery"
 import ProductCard from "@/components/shop/ProductCard"
 
@@ -32,6 +35,10 @@ function ProductView({ product }) {
   const [quantity, setQuantity] = useState(1)
   const [notice, setNotice] = useState("")
 
+  const addToCart = useAddToCart()
+  const wishlist = useWishlistToggle()
+  const saved = wishlist.has(product.id)
+
   const variant = product.variants.find((v) => v.id === variantId)
   const stock = variant?.stock_quantity ?? 0
   const maxQty = Math.min(stock, 10)
@@ -42,6 +49,17 @@ function ProductView({ product }) {
     setVariantId(v.id)
     setQuantity(1)
     setNotice("")
+  }
+
+  const handleAdd = () => {
+    setNotice("")
+    addToCart.mutate(
+      { variant_id: variantId, quantity },
+      {
+        onSuccess: () => openCartDrawer(),
+        onError: (err) => setNotice(err.message),
+      }
+    )
   }
 
   return (
@@ -158,23 +176,25 @@ function ProductView({ product }) {
             </div>
 
             <button
-              disabled={stock === 0}
-              onClick={() => setNotice("The cart arrives in the next phase.")}
+              disabled={stock === 0 || addToCart.isPending}
+              onClick={handleAdd}
               className="flex-1 bg-charcoal px-8 py-4 text-xs uppercase tracking-[0.2em] text-ivory transition-colors hover:bg-gold disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {stock === 0 ? "Out of stock" : "Add to cart"}
+              {stock === 0 ? "Out of stock" : addToCart.isPending ? "Adding..." : "Add to cart"}
             </button>
 
             <button
-              onClick={() => setNotice("The wishlist arrives in the next phase.")}
-              aria-label="Add to wishlist"
+              onClick={() => wishlist.toggle(product.id)}
+              disabled={wishlist.isPending}
+              aria-pressed={saved}
+              aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
               className="border border-border p-4 text-charcoal transition-colors hover:border-gold hover:text-gold"
             >
-              <Heart size={18} strokeWidth={1.5} />
+              <Heart size={18} strokeWidth={1.5} className={saved ? "fill-gold text-gold" : ""} />
             </button>
           </div>
 
-          {notice && <p className="mt-4 text-sm text-stone">{notice}</p>}
+          {notice && <p className="mt-4 text-sm text-red-700">{notice}</p>}
 
           {variant && <p className="mt-8 text-xs text-stone">SKU: {variant.sku}</p>}
         </div>
