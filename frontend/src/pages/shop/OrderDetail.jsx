@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { cancelOrder, getOrder } from "@/services/orders"
 import { useRazorpayPayment } from "@/hooks/useRazorpayPayment"
 import { formatPrice } from "@/lib/format"
+import OrderTracker from "@/components/orders/OrderTracker"
 
 const STATUS_LABEL = {
   pending: "Awaiting payment",
@@ -83,6 +84,9 @@ export default function OrderDetail() {
           Status: <span className="text-charcoal">{STATUS_LABEL[order.status] ?? order.status}</span>
           {order.created_at && ` | Placed ${formatDate(order.created_at)}`}
         </p>
+      </div>
+            <div className="mb-10">
+        <OrderTracker order={order} />
       </div>
 
       {order.status === "pending" && (
@@ -177,7 +181,10 @@ export default function OrderDetail() {
         </aside>
       </div>
 
-      <div className="mt-12 text-center">
+            <div className="mt-12 flex justify-center gap-8">
+        <Link to="/account/orders" className="text-xs uppercase tracking-[0.2em] text-charcoal underline underline-offset-4 hover:text-gold">
+          My orders
+        </Link>
         <Link to="/shop" className="text-xs uppercase tracking-[0.2em] text-charcoal underline underline-offset-4 hover:text-gold">
           Continue shopping
         </Link>

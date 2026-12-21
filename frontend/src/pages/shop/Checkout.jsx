@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -10,6 +10,8 @@ import { useRazorpayPayment } from "@/hooks/useRazorpayPayment"
 import { createOrder, getQuote, getShippingMethods } from "@/services/orders"
 import { formatPrice } from "@/lib/format"
 import TextField from "@/components/auth/TextField"
+import { useAddresses } from "@/hooks/useAddresses"
+import { createAddress } from "@/services/addresses"
 
 const phoneDigits = (v) => v.replace(/[\s-]/g, "").replace(/^\+91/, "")
 
@@ -39,11 +41,54 @@ export default function Checkout() {
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: { full_name: profile?.full_name ?? "", phone: profile?.phone ?? "", line2: "" },
   })
+
+  // Saved addresses (all hooks stay above every early return)
+  const addressesQuery = useAddresses()
+  const savedAddresses = addressesQuery.data ?? []
+  const [selectedAddressId, setSelectedAddressId] = useState(null)
+  const [saveAddress, setSaveAddress] = useState(false)
+  const [prefilled, setPrefilled] = useState(false)
+
+  const fillFrom = (a) => {
+    setSelectedAddressId(a.id)
+    reset({
+      full_name: a.full_name,
+      phone: a.phone,
+      line1: a.line1,
+      line2: a.line2 ?? "",
+      city: a.city,
+      state: a.state,
+      postal_code: a.postal_code,
+    })
+  }
+
+  const clearAddress = () => {
+    setSelectedAddressId(null)
+    reset({
+      full_name: profile?.full_name ?? "",
+      phone: profile?.phone ?? "",
+      line1: "",
+      line2: "",
+      city: "",
+      state: "",
+      postal_code: "",
+    })
+  }
+
+  // Pre-fill the default saved address once
+  useEffect(() => {
+    if (prefilled || !addressesQuery.data) return
+    const def = addressesQuery.data.find((a) => a.is_default)
+    if (def) fillFrom(def)
+    setPrefilled(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addressesQuery.data, prefilled])
 
   const methodsQuery = useQuery({
     queryKey: ["shipping-methods"],
@@ -77,6 +122,14 @@ export default function Checkout() {
         coupon_code: appliedCoupon || null,
       })
       setOrderId(order.id)
+      if (saveAddress && !selectedAddressId) {
+        try {
+          await createAddress({ ...values, line2: values.line2 || null, country: "India" })
+          queryClient.invalidateQueries({ queryKey: ["addresses"] })
+        } catch {
+          /* saving the address is optional, so ignore a failure */
+        }
+      }
       queryClient.invalidateQueries({ queryKey: ["cart"] })
       await pay(order.id, { onPaid: () => goToOrder(order.id) })
     } catch (err) {
@@ -151,6 +204,36 @@ export default function Checkout() {
           {/* 1. Address */}
           <div>
             <h2 className="mb-6 font-display text-2xl text-charcoal">1. Shipping address</h2>
+
+            {savedAddresses.length > 0 && (
+              <div className="mb-8">
+                <p className="mb-3 text-xs uppercase tracking-[0.2em] text-charcoal">Your saved addresses</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {savedAddresses.map((a) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => fillFrom(a)}
+                      aria-pressed={selectedAddressId === a.id}
+                      className={`border p-4 text-left text-sm transition-colors ${
+                        selectedAddressId === a.id ? "border-charcoal bg-cream" : "border-border hover:border-gold"
+                      }`}
+                    >
+                      <span className="block text-charcoal">{a.full_name}</span>
+                      <span className="block text-stone">{a.line1}, {a.city} {a.postal_code}</span>
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={clearAddress}
+                  className="mt-3 text-xs uppercase tracking-[0.2em] text-charcoal underline underline-offset-4 hover:text-gold"
+                >
+                  Use a new address
+                </button>
+              </div>
+            )}
+
             <div className="grid gap-6 sm:grid-cols-2">
               <TextField label="Full name" autoComplete="name" error={errors.full_name?.message} {...register("full_name")} />
               <TextField label="Mobile number" type="tel" autoComplete="tel" error={errors.phone?.message} {...register("phone")} />
@@ -165,6 +248,18 @@ export default function Checkout() {
               <TextField label="PIN code" inputMode="numeric" autoComplete="postal-code" error={errors.postal_code?.message} {...register("postal_code")} />
               <p className="self-end pb-2 text-sm text-stone">Country: India</p>
             </div>
+
+            {!selectedAddressId && (
+              <label className="mt-6 flex cursor-pointer items-center gap-3 text-sm text-charcoal">
+                <input
+                  type="checkbox"
+                  checked={saveAddress}
+                  onChange={(e) => setSaveAddress(e.target.checked)}
+                  className="h-4 w-4 accent-[#b08d57]"
+                />
+                Save this address for next time
+              </label>
+            )}
           </div>
 
           {/* 2. Delivery */}

@@ -1,15 +1,25 @@
 import uuid
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
-from app.schemas.order import CreateOrderIn, OrderOut
+from app.schemas.order import CreateOrderIn, OrderListOut, OrderOut
 from app.services import checkout as checkout_service
 from app.services import orders as orders_service
 
 router = APIRouter(prefix="/orders", tags=["orders"])
+
+
+@router.get("", response_model=OrderListOut)
+def list_my_orders(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=1, le=50),
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    return orders_service.list_orders(db, current_user.id, page, page_size)
 
 
 @router.post("", response_model=OrderOut, status_code=201)

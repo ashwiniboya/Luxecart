@@ -17,3 +17,4 @@ export const createPayment = (orderId) =>
 
 export const verifyPayment = (body) =>
   api("/payments/razorpay/verify", { method: "POST", body })
+export const getOrders = (page = 1) => api(`/orders?page=${page}&page_size=10`)

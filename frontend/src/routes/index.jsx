@@ -23,6 +23,8 @@ import Cart from '@/pages/shop/Cart'
 import Wishlist from '@/pages/shop/Wishlist'
 import Checkout from '@/pages/shop/Checkout'
 import OrderDetail from '@/pages/shop/OrderDetail'
+import Addresses from '@/pages/account/Addresses'
+import Orders from '@/pages/account/Orders'
 
 export const router = createBrowserRouter([
   {
@@ -51,7 +53,11 @@ export const router = createBrowserRouter([
             <AccountLayout />
           </ProtectedRoute>
         ),
-        children: [{ path: '/account/profile', element: <Profile /> }],
+        children: [
+  { path: '/account/profile', element: <Profile /> },
+  { path: '/account/addresses', element: <Addresses /> },
+  { path: '/account/orders', element: <Orders /> },
+],
       },
 
       // Unknown address: go to login (logged-in users are sent onward from there)

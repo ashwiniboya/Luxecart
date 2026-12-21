@@ -1,4 +1,5 @@
 import uuid
+import math
 
 from sqlalchemy.orm import Session
 
@@ -95,3 +96,30 @@ def cancel_order(db: Session, user_id: uuid.UUID, order_id: uuid.UUID) -> dict:
     add_history(db, order, "cancelled", "Cancelled by customer")
     db.commit()
     return serialize_order(db, order)
+def list_orders(db: Session, user_id: uuid.UUID, page: int, page_size: int) -> dict:
+    orders, total = repo.list_orders_for_user(db, user_id, page, page_size)
+    items = repo.items_for_orders(db, [o.id for o in orders])
+
+    summaries = []
+    for o in orders:
+        its = items.get(o.id, [])
+        summaries.append(
+            {
+                "id": o.id,
+                "order_number": o.order_number,
+                "status": o.status,
+                "total": float(o.total),
+                "created_at": getattr(o, "created_at", None),
+                "item_count": sum(i.quantity for i in its),
+                "first_item_name": its[0].product_name if its else None,
+                "images": [i.image_url for i in its if i.image_url][:3],
+            }
+        )
+
+    return {
+        "items": summaries,
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "pages": max(1, math.ceil(total / page_size)),
+    }

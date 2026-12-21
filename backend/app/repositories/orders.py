@@ -83,3 +83,29 @@ def status_history(db: Session, order_id: uuid.UUID) -> list[OrderStatusHistory]
 def get_payment_for_order(db: Session, order_id: uuid.UUID) -> Payment | None:
     stmt = select(Payment).where(Payment.order_id == order_id).limit(1)
     return db.execute(stmt).scalars().first()
+def list_orders_for_user(db: Session, user_id: uuid.UUID, page: int, page_size: int):
+    total = db.execute(
+        select(func.count(Order.id)).where(Order.user_id == user_id)
+    ).scalar_one()
+    stmt = (
+        select(Order)
+        .where(Order.user_id == user_id)
+        .order_by(Order.created_at.desc(), Order.id)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    return list(db.execute(stmt).scalars().all()), total
+
+
+def items_for_orders(db: Session, order_ids: list[uuid.UUID]) -> dict:
+    if not order_ids:
+        return {}
+    stmt = (
+        select(OrderItem)
+        .where(OrderItem.order_id.in_(order_ids))
+        .order_by(OrderItem.product_name)
+    )
+    result: dict = {}
+    for item in db.execute(stmt).scalars().all():
+        result.setdefault(item.order_id, []).append(item)
+    return result

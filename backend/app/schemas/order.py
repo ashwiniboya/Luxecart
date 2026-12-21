@@ -134,3 +134,21 @@ class PaymentVerifyIn(BaseModel):
     razorpay_order_id: str = Field(..., max_length=100)
     razorpay_payment_id: str = Field(..., max_length=100)
     razorpay_signature: str = Field(..., max_length=200)
+
+class OrderSummaryOut(BaseModel):
+    id: uuid.UUID
+    order_number: str
+    status: str
+    total: float
+    created_at: datetime | None = None
+    item_count: int
+    first_item_name: str | None = None
+    images: list[str]
+
+
+class OrderListOut(BaseModel):
+    items: list[OrderSummaryOut]
+    total: int
+    page: int
+    page_size: int
+    pages: int

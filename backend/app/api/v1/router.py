@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    addresses,
     admin,
     cart,
     categories,
@@ -24,3 +25,4 @@ api_router.include_router(wishlist.router)
 api_router.include_router(checkout.router)
 api_router.include_router(orders.router)
 api_router.include_router(payments.router)
+api_router.include_router(addresses.router)
