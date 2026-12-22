@@ -9,6 +9,7 @@ import { useAddToCart } from "@/hooks/useCart"
 import { useWishlistToggle } from "@/hooks/useWishlist"
 import ProductGallery from "@/components/product/ProductGallery"
 import ProductCard from "@/components/shop/ProductCard"
+import ReviewSection from "@/components/product/ReviewSection"
 
 function variantLabel(v) {
   return [v.size, v.color].filter(Boolean).join(" / ") || "Standard"
@@ -199,7 +200,7 @@ function ProductView({ product }) {
           {variant && <p className="mt-8 text-xs text-stone">SKU: {variant.sku}</p>}
         </div>
       </div>
-
+             <ReviewSection slug={product.slug} />
       {product.related.length > 0 && (
         <section className="mt-24">
           <h2 className="mb-10 text-center font-display text-4xl text-charcoal">You may also like</h2>
