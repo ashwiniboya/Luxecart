@@ -1,39 +1,51 @@
-import { NavLink, Outlet } from "react-router-dom"
-import { LayoutDashboard, Package, Tags, Boxes, ClipboardList, Users, Star } from "lucide-react"
+import { Link, NavLink, Outlet } from "react-router-dom"
 
-const items = [
-  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/admin/products", label: "Products", icon: Package },
-  { to: "/admin/categories", label: "Categories", icon: Tags },
-  { to: "/admin/inventory", label: "Inventory", icon: Boxes },
-  { to: "/admin/orders", label: "Orders", icon: ClipboardList },
-  { to: "/admin/customers", label: "Customers", icon: Users },
-  { to: "/admin/reviews", label: "Reviews", icon: Star },
+const links = [
+  { to: "/admin", label: "Dashboard", end: true },
+  { to: "/admin/products", label: "Products" },
+  { to: "/admin/categories", label: "Categories" },
+  { to: "/admin/inventory", label: "Inventory" },
+  { to: "/admin/orders", label: "Orders" },
+  { to: "/admin/customers", label: "Customers" },
+  { to: "/admin/reviews", label: "Reviews" },
 ]
 
 export default function AdminLayout() {
   return (
-    <div className="grid min-h-screen md:grid-cols-[250px_1fr]">
-      <aside className="bg-charcoal p-6 text-ivory">
-        <h1 className="font-display text-2xl">LuxeCart <span className="text-gold">Admin</span></h1>
-        <nav className="mt-10 flex flex-col gap-1">
-          {items.map(({ to, label, icon: Icon, end }) => (
+    <div className="min-h-screen bg-ivory md:flex">
+      <aside className="border-b border-border bg-cream md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
+        <div className="px-6 py-5">
+          <Link to="/admin" className="font-display text-2xl text-charcoal">LuxeCart</Link>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-gold">Admin</p>
+        </div>
+
+        <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:pb-6">
+          {links.map((l) => (
             <NavLink
-              key={to}
-              to={to}
-              end={end}
+              key={l.to}
+              to={l.to}
+              end={l.end}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-colors ${
-                  isActive ? "bg-white/10 text-ivory" : "text-sand hover:bg-white/5"
+                `whitespace-nowrap px-3 py-2 text-xs uppercase tracking-[0.2em] transition-colors ${
+                  isActive ? "bg-charcoal text-ivory" : "text-stone hover:text-charcoal"
                 }`
               }
             >
-              <Icon size={18} strokeWidth={1.5} /> {label}
+              {l.label}
             </NavLink>
           ))}
+          <Link
+            to="/"
+            className="whitespace-nowrap px-3 py-2 text-xs uppercase tracking-[0.2em] text-stone hover:text-charcoal md:mt-6"
+          >
+            Back to store
+          </Link>
         </nav>
       </aside>
-      <main className="bg-cream/50 p-8"><Outlet /></main>
+
+      <main className="min-w-0 flex-1 px-6 py-10 md:px-10">
+        <Outlet />
+      </main>
     </div>
   )
 }

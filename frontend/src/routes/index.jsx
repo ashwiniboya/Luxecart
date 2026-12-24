@@ -25,6 +25,15 @@ import Checkout from '@/pages/shop/Checkout'
 import OrderDetail from '@/pages/shop/OrderDetail'
 import Addresses from '@/pages/account/Addresses'
 import Orders from '@/pages/account/Orders'
+import AdminDashboard from '@/pages/admin/Dashboard'
+import AdminProducts from '@/pages/admin/Products'
+import AdminProductForm from '@/pages/admin/ProductForm'
+import AdminCategories from '@/pages/admin/Categories'
+import AdminInventory from '@/pages/admin/Inventory'
+import AdminOrders from '@/pages/admin/Orders'
+import AdminOrderDetail from '@/pages/admin/AdminOrderDetail'
+import AdminCustomers from '@/pages/admin/Customers'
+import AdminReviews from '@/pages/admin/Reviews'
 
 export const router = createBrowserRouter([
   {
@@ -73,6 +82,17 @@ export const router = createBrowserRouter([
         <AdminLayout />
       </AdminRoute>
     ),
-    children: [{ index: true, element: <PlaceholderPage /> }],
+        children: [
+      { index: true, element: <AdminDashboard /> },
+      { path: 'products', element: <AdminProducts /> },
+      { path: 'products/new', element: <AdminProductForm /> },
+      { path: 'products/:id', element: <AdminProductForm /> },
+      { path: 'categories', element: <AdminCategories /> },
+      { path: 'inventory', element: <AdminInventory /> },
+      { path: 'orders', element: <AdminOrders /> },
+      { path: 'orders/:id', element: <AdminOrderDetail /> },
+      { path: 'customers', element: <AdminCustomers /> },
+      { path: 'reviews', element: <AdminReviews /> },
+    ],
   },
 ])
