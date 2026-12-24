@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from "react-router-dom"
+import RouteEffects from "@/components/layout/RouteEffects"
 
 const links = [
   { to: "/admin", label: "Dashboard", end: true },
@@ -13,6 +14,7 @@ const links = [
 export default function AdminLayout() {
   return (
     <div className="min-h-screen bg-ivory md:flex">
+            <RouteEffects />
       <aside className="border-b border-border bg-cream md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
         <div className="px-6 py-5">
           <Link to="/admin" className="font-display text-2xl text-charcoal">LuxeCart</Link>
@@ -43,7 +45,7 @@ export default function AdminLayout() {
         </nav>
       </aside>
 
-      <main className="min-w-0 flex-1 px-6 py-10 md:px-10">
+            <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-6 py-10 outline-none md:px-10">
         <Outlet />
       </main>
     </div>

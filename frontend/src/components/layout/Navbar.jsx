@@ -34,10 +34,12 @@ export default function Navbar() {
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
         {/* Mobile menu button (only when logged in) */}
         {session ? (
-          <button
+                    <button
             className="md:hidden"
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
           >
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -94,12 +96,21 @@ export default function Navbar() {
                 className="relative transition-colors hover:text-gold"
               >
                 <ShoppingBag size={20} strokeWidth={1.5} />
-                {cartCount > 0 && (
-                  <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] text-ivory">
+                  {cartCount > 0 && (
+                  <motion.span
+                    key={cartCount}
+                    initial={{ scale: 1.5 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 18 }}
+                    className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] text-ivory"
+                  >
                     {cartCount}
-                  </span>
+                  </motion.span>
                 )}
               </button>
+                            <span role="status" className="sr-only">
+                {cartCount} {cartCount === 1 ? "item" : "items"} in cart
+              </span>
 
               <button
                 onClick={handleLogout}
@@ -127,6 +138,8 @@ export default function Navbar() {
       <AnimatePresence>
         {open && session && (
           <motion.nav
+            id="mobile-menu"
+            aria-label="Mobile"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}

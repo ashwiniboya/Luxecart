@@ -10,6 +10,7 @@ import { useWishlistToggle } from "@/hooks/useWishlist"
 import ProductGallery from "@/components/product/ProductGallery"
 import ProductCard from "@/components/shop/ProductCard"
 import ReviewSection from "@/components/product/ReviewSection"
+import { useDocumentTitle } from "@/hooks/useDocumentTitle"
 
 function variantLabel(v) {
   return [v.size, v.color].filter(Boolean).join(" / ") || "Standard"
@@ -31,6 +32,7 @@ function Stars({ value }) {
 }
 
 function ProductView({ product }) {
+    useDocumentTitle(product.name)
   const firstInStock = product.variants.find((v) => v.stock_quantity > 0) ?? product.variants[0]
   const [variantId, setVariantId] = useState(firstInStock?.id)
   const [quantity, setQuantity] = useState(1)

@@ -34,10 +34,12 @@ import AdminOrders from '@/pages/admin/Orders'
 import AdminOrderDetail from '@/pages/admin/AdminOrderDetail'
 import AdminCustomers from '@/pages/admin/Customers'
 import AdminReviews from '@/pages/admin/Reviews'
+import RouteError from '@/components/layout/RouteError'
 
 export const router = createBrowserRouter([
   {
     element: <StoreLayout />,
+     errorElement: <RouteError />,
     children: [
       // Open to everyone: only the auth pages
       { path: '/login', element: <Login /> },
@@ -77,6 +79,7 @@ export const router = createBrowserRouter([
   // Admin only (pages come in Phase 11)
   {
     path: '/admin',
+    errorElement: <RouteError />,
     element: (
       <AdminRoute>
         <AdminLayout />
