@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     SUPABASE_PUBLISHABLE_KEY: str
     RAZORPAY_KEY_ID: str = ""
     RAZORPAY_KEY_SECRET: str = ""
+    SUPABASE_SERVICE_ROLE_KEY: str = ""
+    SUPABASE_STORAGE_BUCKET: str = "product-images"
 
     @property
     def supabase_auth_url(self) -> str:

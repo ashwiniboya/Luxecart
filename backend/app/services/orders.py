@@ -67,17 +67,7 @@ def get_order(db: Session, user_id: uuid.UUID, order_id: uuid.UUID) -> dict:
     if order is None:
         raise AppError("Order not found", 404)
     return serialize_order(db, order)
-
-
-def cancel_order(db: Session, user_id: uuid.UUID, order_id: uuid.UUID) -> dict:
-    order = repo.get_order_for_user(db, order_id, user_id, lock=True)
-    if order is None:
-        raise AppError("Order not found", 404)
-    if order.status == "cancelled":
-        return serialize_order(db, order)
-    if order.status != "pending":
-        raise AppError("Only unpaid orders can be cancelled here. Please contact support.", 400)
-
+def restore_and_cancel(db: Session, order, note: str) -> None:
     items = repo.order_items(db, order.id)
     variant_ids = [i.variant_id for i in items if i.variant_id]
     if variant_ids:
@@ -93,9 +83,25 @@ def cancel_order(db: Session, user_id: uuid.UUID, order_id: uuid.UUID) -> dict:
             coupon.used_count -= 1
 
     order.status = "cancelled"
-    add_history(db, order, "cancelled", "Cancelled by customer")
+    add_history(db, order, "cancelled", note)
+
+
+def cancel_order(db: Session, user_id: uuid.UUID, order_id: uuid.UUID) -> dict:
+    order = repo.get_order_for_user(db, order_id, user_id, lock=True)
+    if order is None:
+        raise AppError("Order not found", 404)
+    if order.status == "cancelled":
+        return serialize_order(db, order)
+    if order.status != "pending":
+        raise AppError("Only unpaid orders can be cancelled here. Please contact support.", 400)
+
+    restore_and_cancel(db, order, "Cancelled by customer")
     db.commit()
     return serialize_order(db, order)
+
+
+
+    
 def list_orders(db: Session, user_id: uuid.UUID, page: int, page_size: int) -> dict:
     orders, total = repo.list_orders_for_user(db, user_id, page, page_size)
     items = repo.items_for_orders(db, [o.id for o in orders])
