@@ -6,6 +6,7 @@ from app.db.session import get_db
 from app.schemas.order import OrderOut, PaymentCreateIn, PaymentCreateOut, PaymentVerifyIn
 from app.services import payments as payments_service
 from app.core.rate_limit import payment_limit
+from fastapi import APIRouter, Depends, Request
 
 router = APIRouter(prefix="/payments", tags=["payments"])
 
@@ -32,4 +33,10 @@ def verify_razorpay_payment(
         payload.razorpay_order_id,
         payload.razorpay_payment_id,
         payload.razorpay_signature,
+    )
+@router.post("/razorpay/webhook", include_in_schema=False)
+async def razorpay_webhook(request: Request, db: Session = Depends(get_db)):
+    body = await request.body()
+    return payments_service.handle_webhook(
+        db, body, request.headers.get("x-razorpay-signature")
     )

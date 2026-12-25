@@ -109,3 +109,6 @@ def items_for_orders(db: Session, order_ids: list[uuid.UUID]) -> dict:
     for item in db.execute(stmt).scalars().all():
         result.setdefault(item.order_id, []).append(item)
     return result
+def get_payment_by_provider_order(db: Session, provider_order_id: str) -> Payment | None:
+    stmt = select(Payment).where(Payment.provider_order_id == provider_order_id).limit(1)
+    return db.execute(stmt).scalars().first()

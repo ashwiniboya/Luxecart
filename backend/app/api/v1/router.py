@@ -8,6 +8,7 @@ from app.api.v1 import (
     categories,
     checkout,
     health,
+    internal,
     orders,
     payments,
     products,
@@ -30,3 +31,4 @@ api_router.include_router(checkout.router)
 api_router.include_router(orders.router)
 api_router.include_router(payments.router)
 api_router.include_router(addresses.router)
+api_router.include_router(internal.router)

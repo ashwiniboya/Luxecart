@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     RAZORPAY_KEY_SECRET: str = ""
     SUPABASE_SERVICE_ROLE_KEY: str = ""
     SUPABASE_STORAGE_BUCKET: str = "product-images"
+    RAZORPAY_WEBHOOK_SECRET: str = ""
+    CRON_SECRET: str = ""
+    CORS_ORIGINS: str = "http://localhost:5173"
 
     @property
     def supabase_auth_url(self) -> str:
