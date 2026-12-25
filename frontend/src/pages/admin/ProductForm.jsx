@@ -33,7 +33,7 @@ const schema = z.object({
   slug: z.string().trim().max(150, "Too long").optional(),
   brand: z.string().trim().max(100, "Too long").optional(),
   description: z.string().trim().max(5000, "Too long").optional(),
-  category_id: z.string().optional(),
+  category_id: z.string().min(1, "Choose a category"),
   base_price: z.coerce.number().gt(0, "Enter a price above 0"),
   discount_percent: z.coerce.number().min(0, "0 or more").max(90, "At most 90"),
   is_featured: z.boolean(),
@@ -174,7 +174,7 @@ function ProductEditor({ product, categories }) {
       slug: values.slug || null,
       brand: values.brand || null,
       description: values.description || null,
-      category_id: values.category_id || null,
+      category_id: values.category_id ,
       base_price: values.base_price,
       discount_percent: values.discount_percent,
       is_featured: values.is_featured,
@@ -216,7 +216,7 @@ function ProductEditor({ product, categories }) {
             </Field>
             <Field label="Category" error={errors.category_id?.message}>
               <select className={inputClass} {...register("category_id")}>
-                <option value="">No category</option>
+                <option value="">Choose a category</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.parent_id ? "- " : ""}{c.name}</option>
                 ))}

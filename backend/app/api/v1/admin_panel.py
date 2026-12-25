@@ -8,8 +8,8 @@ from app.api.deps import require_admin
 from app.db.session import get_db
 from app.schemas import admin as s
 from app.services import admin as service
-from app.services import storage
-
+from app.services import admin as service
+from app.services import maintenance, storage
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
 OrderStatus = Literal[
@@ -150,3 +150,10 @@ def review_visibility(review_id: uuid.UUID, payload: s.ReviewVisibilityIn, db: S
 @router.delete("/reviews/{review_id}", status_code=204)
 def remove_review(review_id: uuid.UUID, db: Session = Depends(get_db)):
     service.delete_review(db, review_id)
+# ---------- maintenance ----------
+@router.post("/maintenance/expire-orders")
+def expire_orders(
+    minutes: int = Query(maintenance.PENDING_EXPIRY_MINUTES, ge=0, le=10080),
+    db: Session = Depends(get_db),
+):
+    return {"expired": maintenance.expire_stale_orders(db, minutes)}

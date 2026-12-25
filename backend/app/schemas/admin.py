@@ -97,7 +97,7 @@ class ProductIn(BaseModel):
     slug: str | None = Field(None, max_length=150)
     description: str | None = Field(None, max_length=5000)
     brand: str | None = Field(None, max_length=100)
-    category_id: uuid.UUID | None = None
+    category_id: uuid.UUID 
     base_price: Decimal = Field(..., gt=0, le=Decimal("99999999.99"))
     discount_percent: Decimal = Field(Decimal(0), ge=0, le=90)
     is_featured: bool = False

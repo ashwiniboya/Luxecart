@@ -8,6 +8,7 @@ from app.db.session import get_db
 from app.schemas.order import CreateOrderIn, OrderListOut, OrderOut
 from app.services import checkout as checkout_service
 from app.services import orders as orders_service
+from app.core.rate_limit import order_limit
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -22,7 +23,7 @@ def list_my_orders(
     return orders_service.list_orders(db, current_user.id, page, page_size)
 
 
-@router.post("", response_model=OrderOut, status_code=201)
+@router.post("", response_model=OrderOut, status_code=201, dependencies=[Depends(order_limit)])
 def place_order(
     payload: CreateOrderIn,
     db: Session = Depends(get_db),

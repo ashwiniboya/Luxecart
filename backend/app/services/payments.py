@@ -12,6 +12,9 @@ from app.core.exceptions import AppError
 from app.models import Payment
 from app.repositories import orders as repo
 from app.services.orders import add_history, serialize_order
+from sqlalchemy import update
+
+from app.models.catalog import Product, ProductVariant
 
 logger = logging.getLogger(__name__)
 RAZORPAY_API = "https://api.razorpay.com/v1"
@@ -135,6 +138,18 @@ def verify_payment(
     payment.provider_payment_id = razorpay_payment_id
     payment.method = _fetch_method(razorpay_payment_id) or payment.method
     order.status = "paid"
+    _count_sales(db, order.id)
     add_history(db, order, "paid", "Payment received")
-    db.commit()
+    db.commit() 
     return serialize_order(db, order)
+def _count_sales(db: Session, order_id: uuid.UUID) -> None:
+    for item in repo.order_items(db, order_id):
+        if not item.variant_id:
+            continue
+        variant = db.get(ProductVariant, item.variant_id)
+        if variant:
+            db.execute(
+                update(Product)
+                .where(Product.id == variant.product_id)
+                .values(sales_count=Product.sales_count + item.quantity)
+            )

@@ -243,7 +243,7 @@ def get_product(db: Session, product_id: uuid.UUID) -> dict:
 
 
 def _check_category(db: Session, category_id) -> None:
-    if category_id is not None and db.get(Category, category_id) is None:
+    if db.get(Category, category_id) is None:
         raise AppError("The selected category does not exist", 400)
 
 
