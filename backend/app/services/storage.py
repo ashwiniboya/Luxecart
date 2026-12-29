@@ -42,9 +42,12 @@ def upload_product_image(file: UploadFile) -> str:
     bucket = settings.SUPABASE_STORAGE_BUCKET
     path = f"products/{uuid.uuid4().hex}.{EXTENSIONS[content_type]}"
 
-    headers = {"apikey": key, "Content-Type": content_type, "x-upsert": "false"}
-    if key.startswith("eyJ"):  # legacy JWT-style key
-        headers["Authorization"] = f"Bearer {key}"
+    headers = {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Content-Type": content_type,
+        "x-upsert": "false",
+    }
 
     try:
         res = httpx.post(
@@ -55,6 +58,6 @@ def upload_product_image(file: UploadFile) -> str:
 
     if res.status_code not in (200, 201):
         logger.warning("Storage upload failed: %s %s", res.status_code, res.text[:300])
-        raise AppError("The image could not be stored. Please try again.", 502)
+        raise AppError(f"Storage said {res.status_code}: {res.text[:200]}", 502)
 
     return f"{base}/storage/v1/object/public/{bucket}/{path}"
