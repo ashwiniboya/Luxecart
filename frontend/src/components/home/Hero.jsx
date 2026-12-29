@@ -40,7 +40,7 @@ export default function Hero() {
           className="aspect-[4/5] overflow-hidden bg-beige"
         >
           <img
-            src="https://picsum.photos/seed/luxecart-hero/1200/1500"
+            src="/images/hero.jpg"
             alt="LuxeCart new season collection"
             className="h-full w-full object-cover"
           />
